@@ -22,7 +22,6 @@
     </div>
     
     <div class="header-actions">
-      <!-- زر القائمة الجانبية -->
       <button class="menu-btn" id="menuBtn">
         ☰
         <span class="notif-dot hidden" id="notifDot"></span>
@@ -35,7 +34,7 @@
     </div>
   </header>
 
-  <!-- ===== القائمة الجانبية (Drawer) ===== -->
+  <!-- ===== القائمة الجانبية ===== -->
   <div class="side-menu-overlay hidden" id="sideMenuOverlay">
     <aside class="side-menu">
       <div class="side-menu-header">
@@ -183,6 +182,41 @@
           </button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- ===== نافذة بيانات التوصيل ===== -->
+  <div class="modal-overlay hidden" id="checkoutModal">
+    <div class="modal-content" style="max-width: 450px; background: white; border-radius: 16px; overflow: hidden;">
+      <div class="modal-header" style="background: #fafafa; padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eee;">
+        <h2 style="margin: 0; font-size: 1.2rem;">📋 بيانات التوصيل</h2>
+        <button class="close-btn" id="closeCheckoutModal" style="background: none; border: none; font-size: 1.2rem; cursor: pointer;">✖</button>
+      </div>
+      <form id="checkoutForm" class="modal-body" style="padding: 20px;">
+        
+        <div class="form-group" style="margin-bottom: 15px;">
+          <label style="display:block; margin-bottom:5px; font-weight:700;">📞 رقم هاتف للتواصل *</label>
+          <input type="tel" id="checkoutPhone" required placeholder="مثال: 96171447409" style="width:100%; padding:12px; border:1px solid #ddd; border-radius:10px; font-family:inherit;">
+        </div>
+
+        <div class="form-group" style="margin-bottom: 15px;">
+          <label style="display:block; margin-bottom:5px; font-weight:700;">📍 مكان التوصيل *</label>
+          <textarea id="checkoutAddress" rows="2" required placeholder="المنطقة، الشارع، أقرب علامة مميزة..." style="width:100%; padding:12px; border:1px solid #ddd; border-radius:10px; font-family:inherit; resize:none;"></textarea>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 20px;">
+          <label style="display:block; margin-bottom:5px; font-weight:700;">⏰ الوقت المناسب لاستلام الطلبية *</label>
+          <input type="text" id="checkoutTime" required placeholder="مثال: اليوم بعد العصر، بكرا الصبح..." style="width:100%; padding:12px; border:1px solid #ddd; border-radius:10px; font-family:inherit;">
+        </div>
+
+        <div class="modal-footer" style="display:flex; gap:10px; padding-top:10px; border-top:1px solid #eee;">
+          <button type="button" class="btn btn-outline" id="cancelCheckoutBtn" style="flex:1; padding:12px; border-radius:10px; border:2px solid #ddd; background:white; font-weight:700; cursor:pointer; font-family:inherit;">إلغاء</button>
+          <button type="submit" class="btn btn-primary" id="confirmCheckoutBtn" style="flex:1; padding:12px; border-radius:10px; border:none; background:#d4af37; color:#111; font-weight:800; cursor:pointer; font-family:inherit;">
+            ✅ تأكيد وإرسال الطلب
+          </button>
+        </div>
+
+      </form>
     </div>
   </div>
 
