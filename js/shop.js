@@ -95,7 +95,6 @@ function loadProducts() {
   onSnapshot(collection(db, "products"), (snapshot) => {
     allProducts = [];
     snapshot.forEach(doc => allProducts.push({ id: doc.id, ...doc.data() }));
-    // ترتيب يدوي لتجنب مشاكل الـ index
     allProducts.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
     renderProducts();
   });
@@ -509,13 +508,36 @@ document.getElementById('cartOverlay').addEventListener('click', (e) => {
 });
 
 // ==========================================
-// 10. إتمام الطلب + الحفظ في DB
+// 10. إتمام الطلب + بيانات التوصيل
 // ==========================================
-document.getElementById('checkoutBtn').addEventListener('click', async () => {
+document.getElementById('checkoutBtn').addEventListener('click', () => {
   if (cart.length === 0) { alert("السلة فاضية!"); return; }
   
+  // نعبي رقم الهاتف تلقائياً إذا موجود بحساب الزبون
+  if (currentUserData && currentUserData.phone) {
+    document.getElementById('checkoutPhone').value = currentUserData.phone;
+  }
+  
+  document.getElementById('checkoutModal').classList.remove('hidden');
+});
+
+document.getElementById('closeCheckoutModal').addEventListener('click', () => {
+  document.getElementById('checkoutModal').classList.add('hidden');
+});
+document.getElementById('cancelCheckoutBtn').addEventListener('click', () => {
+  document.getElementById('checkoutModal').classList.add('hidden');
+});
+document.getElementById('checkoutModal').addEventListener('click', (e) => {
+  if (e.target.id === 'checkoutModal') document.getElementById('checkoutModal').classList.add('hidden');
+});
+
+document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  
   const customerName = currentUserData.displayName || currentUserData.username;
-  const customerPhone = currentUserData.phone || "غير محدد";
+  const customerPhone = document.getElementById('checkoutPhone').value.trim();
+  const customerAddress = document.getElementById('checkoutAddress').value.trim();
+  const customerTime = document.getElementById('checkoutTime').value.trim();
   
   let total = 0;
   const itemsForDB = cart.map(item => {
@@ -540,6 +562,8 @@ document.getElementById('checkoutBtn').addEventListener('click', async () => {
       userId: currentUser.uid,
       customerName,
       customerPhone,
+      customerAddress,
+      customerTime,
       items: itemsForDB,
       total: parseFloat(total.toFixed(2)),
       currency: storeSettings.currency,
@@ -553,6 +577,8 @@ document.getElementById('checkoutBtn').addEventListener('click', async () => {
   let message = `🌾 *طلب جديد من سنابل الخيرات* 🌾\n\n`;
   message += `👤 *الزبون:* ${customerName}\n`;
   message += `📞 *الهاتف:* ${customerPhone}\n`;
+  message += `📍 *مكان التوصيل:* ${customerAddress}\n`;
+  message += `⏰ *وقت الاستلام:* ${customerTime}\n`;
   message += `━━━━━━━━━━━━━━━━━━\n\n📦 *المنتجات:*\n\n`;
   
   itemsForDB.forEach((item, index) => {
@@ -571,6 +597,7 @@ document.getElementById('checkoutBtn').addEventListener('click', async () => {
   
   window.open(`https://wa.me/${storeSettings.whatsappNumber}?text=${encodeURIComponent(message)}`, '_blank');
   
+  document.getElementById('checkoutModal').classList.add('hidden');
   if (confirm("هل تم إرسال الطلب بنجاح؟ سيتم تفريغ السلة.")) {
     cart = [];
     saveCart();
@@ -580,7 +607,7 @@ document.getElementById('checkoutBtn').addEventListener('click', async () => {
 });
 
 // ==========================================
-// 11. طلباتي (معدلة لتجنب مشكلة الـ Index)
+// 11. طلباتي
 // ==========================================
 function loadMyOrders() {
   const q = query(
@@ -593,7 +620,6 @@ function loadMyOrders() {
     snapshot.forEach(doc => {
       myOrders.push({ id: doc.id, ...doc.data() });
     });
-    // ترتيب يدوي (الأحدث أولاً)
     myOrders.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
     renderMyOrders();
   }, (error) => {
