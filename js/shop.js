@@ -20,6 +20,13 @@ let myOrders = [];
 let pendingOffer = null;
 let pendingProductId = null;
 
+// سلايدر المنتجات
+let sliderSlides = [];
+let currentSlideIndex = 0;
+let sliderAutoInterval = null;
+const SLIDER_COUNT = 10;
+const SLIDER_AUTO_TIME = 3500;
+
 const shopProductsGrid = document.getElementById('shopProductsGrid');
 const categoryFilter = document.getElementById('categoryFilter');
 
@@ -66,7 +73,6 @@ onAuthStateChanged(auth, async (user) => {
   }
 });
 
-// تسجيل الخروج
 document.getElementById('logoutShopBtn').addEventListener('click', async () => {
   await signOut(auth);
   window.location.href = 'index.html';
@@ -97,6 +103,7 @@ function loadProducts() {
     snapshot.forEach(doc => allProducts.push({ id: doc.id, ...doc.data() }));
     allProducts.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
     renderProducts();
+    loadFeaturedSlider(); // تحميل السلايدر بعد ما تصير المنتجات جاهزة
   });
 }
 
@@ -513,7 +520,6 @@ document.getElementById('cartOverlay').addEventListener('click', (e) => {
 document.getElementById('checkoutBtn').addEventListener('click', () => {
   if (cart.length === 0) { alert("السلة فاضية!"); return; }
   
-  // نعبي رقم الهاتف تلقائياً إذا موجود بحساب الزبون
   if (currentUserData && currentUserData.phone) {
     document.getElementById('checkoutPhone').value = currentUserData.phone;
   }
@@ -714,4 +720,91 @@ document.getElementById('closeMyOrdersBtn').addEventListener('click', () => {
 });
 document.getElementById('myOrdersModal').addEventListener('click', (e) => {
   if (e.target.id === 'myOrdersModal') document.getElementById('myOrdersModal').classList.add('hidden');
+});
+
+// ==========================================
+// 12. سلايدر المنتجات العشوائية
+// ==========================================
+function loadFeaturedSlider() {
+  const shuffled = [...allProducts].sort(() => Math.random() - 0.5);
+  sliderSlides = shuffled.slice(0, SLIDER_COUNT).filter(p => p.imageUrl);
+  
+  const sliderEl = document.getElementById('featuredSlider');
+  if (sliderSlides.length === 0) {
+    sliderEl.style.display = 'none';
+    return;
+  }
+  sliderEl.style.display = 'block';
+  
+  const track = document.getElementById('sliderTrack');
+  const dotsContainer = document.getElementById('sliderDots');
+  
+  track.innerHTML = sliderSlides.map(product => `
+    <div class="slider-slide" onclick="openProductDetails('${product.id}')">
+      <img src="${product.imageUrl}" alt="${product.name}" onerror="this.src='https://via.placeholder.com/800x300?text=No+Image'">
+      <div class="slider-info">
+        <h3>${product.name}</h3>
+        <p>${product.price}${storeSettings.currency}</p>
+      </div>
+    </div>
+  `).join('');
+  
+  dotsContainer.innerHTML = sliderSlides.map((_, idx) => `
+    <button class="slider-dot ${idx === 0 ? 'active' : ''}" onclick="goToSlide(${idx})"></button>
+  `).join('');
+  
+  currentSlideIndex = 0;
+  updateSliderPosition();
+  startSliderAuto();
+}
+
+function updateSliderPosition() {
+  const track = document.getElementById('sliderTrack');
+  track.style.transform = `translateX(${currentSlideIndex * 100}%)`;
+  
+  document.querySelectorAll('.slider-dot').forEach((dot, idx) => {
+    dot.classList.toggle('active', idx === currentSlideIndex);
+  });
+}
+
+window.goToSlide = (index) => {
+  currentSlideIndex = index;
+  updateSliderPosition();
+  restartSliderAuto();
+};
+
+function nextSlide() {
+  currentSlideIndex = (currentSlideIndex + 1) % sliderSlides.length;
+  updateSliderPosition();
+}
+
+function prevSlide() {
+  currentSlideIndex = (currentSlideIndex - 1 + sliderSlides.length) % sliderSlides.length;
+  updateSliderPosition();
+}
+
+function startSliderAuto() {
+  stopSliderAuto();
+  sliderAutoInterval = setInterval(nextSlide, SLIDER_AUTO_TIME);
+}
+
+function stopSliderAuto() {
+  if (sliderAutoInterval) clearInterval(sliderAutoInterval);
+}
+
+function restartSliderAuto() {
+  stopSliderAuto();
+  startSliderAuto();
+}
+
+document.getElementById('sliderPrev').addEventListener('click', (e) => {
+  e.stopPropagation();
+  prevSlide();
+  restartSliderAuto();
+});
+
+document.getElementById('sliderNext').addEventListener('click', (e) => {
+  e.stopPropagation();
+  nextSlide();
+  restartSliderAuto();
 });
