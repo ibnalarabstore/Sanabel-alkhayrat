@@ -336,7 +336,6 @@
 
 /* =========================================================
    PREMIUM UI/UX LAYER — سنابل الخيرات
-   تحسينات بصرية وتجربة استخدام دون تغيير بنية الصفحة
    ========================================================= */
 
 :root {
@@ -399,13 +398,8 @@ input:focus-visible,
   padding-top: max(12px, env(safe-area-inset-top));
 }
 
-.header-brand h1 {
-  letter-spacing: -.35px;
-}
-
-.header-brand .logo-icon {
-  filter: drop-shadow(0 3px 5px rgba(212,175,55,.28));
-}
+.header-brand h1 { letter-spacing: -.35px; }
+.header-brand .logo-icon { filter: drop-shadow(0 3px 5px rgba(212,175,55,.28)); }
 
 .menu-btn {
   border-color: rgba(0,0,0,.06);
@@ -451,9 +445,7 @@ input:focus-visible,
   animation: shopFadeIn .22s ease both;
 }
 
-.side-menu {
-  box-shadow: -18px 0 55px rgba(0,0,0,.16);
-}
+.side-menu { box-shadow: -18px 0 55px rgba(0,0,0,.16); }
 
 .side-menu-header {
   background:
@@ -495,14 +487,8 @@ input:focus-visible,
 }
 
 /* Main layout and search */
-.shop-main {
-  padding: clamp(14px, 2.5vw, 26px);
-}
-
-.search-box {
-  position: relative;
-  margin-bottom: 18px;
-}
+.shop-main { padding: clamp(14px, 2.5vw, 26px); }
+.search-box { position: relative; margin-bottom: 18px; }
 
 .search-box input {
   min-height: 50px;
@@ -514,9 +500,7 @@ input:focus-visible,
   transition: border-color .22s ease, box-shadow .22s ease, transform .22s ease;
 }
 
-.search-box input::placeholder {
-  color: #a0a0a0;
-}
+.search-box input::placeholder { color: #a0a0a0; }
 
 .search-box input:focus {
   border-color: var(--shop-gold);
@@ -606,10 +590,7 @@ input:focus-visible,
   filter: saturate(1.06);
 }
 
-.product-info {
-  padding: 13px;
-  gap: 2px;
-}
+.product-info { padding: 13px; gap: 2px; }
 
 .offer-badge {
   background: linear-gradient(135deg, #fff5d7, #ffedb2);
@@ -620,10 +601,7 @@ input:focus-visible,
   box-shadow: 0 2px 7px rgba(212,175,55,.08);
 }
 
-.product-title {
-  letter-spacing: -.15px;
-  min-height: 2.65em;
-}
+.product-title { letter-spacing: -.15px; min-height: 2.65em; }
 
 .product-price-box {
   background: linear-gradient(135deg, #faf9f5, #f2f0e8);
@@ -632,10 +610,7 @@ input:focus-visible,
   padding: 9px;
 }
 
-.product-price-box strong {
-  color: #98751c;
-  letter-spacing: -.25px;
-}
+.product-price-box strong { color: #98751c; letter-spacing: -.25px; }
 
 .add-to-cart-btn {
   border-radius: 12px;
@@ -651,58 +626,28 @@ input:focus-visible,
 }
 
 /* Loading and empty states */
-.loading-state,
-.empty-state {
+.loading-state, .empty-state {
   border: 1px dashed rgba(170,140,44,.35);
   border-radius: 18px;
   background: rgba(255,255,255,.72);
 }
 
 /* Cart drawer */
-.cart-overlay {
-  background: rgba(12,12,12,.48);
-}
+.cart-overlay { background: rgba(12,12,12,.48); }
+.cart-drawer { box-shadow: 18px 0 55px rgba(0,0,0,.18); }
+.cart-header, .cart-footer { background: rgba(250,249,245,.96); }
+.cart-header { border-bottom-color: rgba(0,0,0,.07); }
+.cart-items { overscroll-behavior: contain; }
+.cart-item { border-bottom-color: rgba(0,0,0,.07); }
+.cart-item-img { background: #f5f4ef; border: 1px solid rgba(0,0,0,.05); }
 
-.cart-drawer {
-  box-shadow: 18px 0 55px rgba(0,0,0,.18);
-}
-
-.cart-header,
-.cart-footer {
-  background: rgba(250,249,245,.96);
-}
-
-.cart-header {
-  border-bottom-color: rgba(0,0,0,.07);
-}
-
-.cart-items {
-  overscroll-behavior: contain;
-}
-
-.cart-item {
-  border-bottom-color: rgba(0,0,0,.07);
-}
-
-.cart-item-img {
-  background: #f5f4ef;
-  border: 1px solid rgba(0,0,0,.05);
-}
-
-.qty-btn:hover {
-  background: #fff4d2;
-  border-color: rgba(212,175,55,.55);
-}
-
-.cart-remove-btn:hover {
-  background: #ffcdd2;
-}
+.qty-btn:hover { background: #fff4d2; border-color: rgba(212,175,55,.55); }
+.cart-remove-btn:hover { background: #ffcdd2; }
 
 .checkout-btn {
   background: linear-gradient(135deg, #20bd5a, #159447);
   box-shadow: 0 7px 18px rgba(37,211,102,.22);
 }
-
 .checkout-btn:hover {
   transform: translateY(-2px);
   box-shadow: 0 10px 22px rgba(37,211,102,.3);
@@ -723,8 +668,7 @@ input:focus-visible,
 }
 
 /* Notifications and order cards */
-.notif-item,
-.order-card {
+.notif-item, .order-card {
   border: 1px solid rgba(0,0,0,.055);
   box-shadow: 0 4px 13px rgba(0,0,0,.035);
 }
@@ -749,7 +693,6 @@ input:focus-visible,
   background: linear-gradient(135deg, #e4c45a, #c49b25);
   box-shadow: 0 4px 11px rgba(180,143,28,.17);
 }
-
 .reorder-btn:hover {
   background: linear-gradient(135deg, #c49b25, #e4c45a);
   transform: translateY(-1px);
@@ -818,11 +761,11 @@ input:focus-visible,
   }
 }
 
-/* ===== سلايدر المنتجات ===== */
+/* ===== سلايدر المنتجات (مربع 1:1) ===== */
 .featured-slider {
   position: relative;
   width: 100%;
-  height: 220px;
+  aspect-ratio: 1 / 1;
   border-radius: var(--shop-radius);
   overflow: hidden;
   margin-bottom: 25px;
@@ -929,7 +872,6 @@ input:focus-visible,
 }
 
 @media (max-width: 600px) {
-  .featured-slider { height: 180px; }
   .slider-info h3 { font-size: 1rem; }
   .slider-btn { width: 32px; height: 32px; font-size: 1.3rem; }
 }
