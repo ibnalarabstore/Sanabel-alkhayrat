@@ -37,8 +37,10 @@ const passwordInput = document.getElementById('password');
 togglePassword.addEventListener('click', () => {
   const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
   passwordInput.setAttribute('type', type);
-  // تغيير الأيقونة
-  togglePassword.textContent = type === 'password' ? '👁️' : '🙈';
+  // تبديل الأيقونة (عبر CSS حسب aria-pressed) وحالة الوصولية
+  const isVisible = type === 'text';
+  togglePassword.setAttribute('aria-pressed', isVisible ? 'true' : 'false');
+  togglePassword.setAttribute('aria-label', isVisible ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور');
 });
 
 // ==========================================
