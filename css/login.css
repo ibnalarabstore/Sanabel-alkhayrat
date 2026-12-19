@@ -108,6 +108,27 @@
   transition: background-color 0.25s var(--ease), border-color 0.25s var(--ease);
 }
 
+.toggle-password svg {
+  display: block;
+  width: 20px;
+  height: 20px;
+  pointer-events: none;
+}
+
+/* الأيقونة الافتراضية: عين مفتوحة (كلمة المرور مخفية) */
+.toggle-password .icon-eye-off {
+  display: none;
+}
+
+/* بعد الضغط: كلمة المرور ظاهرة => عين مشطوبة */
+.toggle-password[aria-pressed="true"] .icon-eye {
+  display: none;
+}
+
+.toggle-password[aria-pressed="true"] .icon-eye-off {
+  display: block;
+}
+
 .toggle-password:hover {
   background: var(--border);
 }
@@ -162,6 +183,14 @@
 
 .whatsapp-icon {
   font-size: 1.2rem;
+}
+
+.whatsapp-icon svg {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  fill: #fff;
 }
 
 /* ===== وصولية: تركيز واضح للوحة المفاتيح ===== */
