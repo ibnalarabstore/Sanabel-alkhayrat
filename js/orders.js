@@ -84,13 +84,17 @@ function hasRealNumber(order) { return !!(order && order.orderNumber); }
 
 function digitsOnly(value) { return String(value || '').replace(/\D/g, ''); }
 
-/* wa.me بتحتاج الرقم مع رمز الدولة. أرقام المتجر محلية لبنانية (03/70/71/76/78/81)،
-   فمنحط 961 قبل الصفر. الأرقام اللي بتبلّش بـ 961 أو بغير صفر بتضل متل ما هي. */
+/* رقم واتساب جاهز للاستخدام مباشرة، مع رمز لبنان 961 وما منكرّرو:
+   031234567 · 03 123 456 · +961 3 123 456 · 00961 3 123 456 · 96131234567
+   كلها بتطلع 96131234567. */
 function waPhone(raw) {
   let d = digitsOnly(raw);
   if (!d) return '';
-  if (d.indexOf('00') === 0) d = d.slice(2);
-  if (d.charAt(0) === '0') d = '961' + d.slice(1);
+  while (d.indexOf('00') === 0) d = d.slice(2);      // 00961... -> 961...
+  if (d.indexOf('9610') === 0) d = '961' + d.slice(4); // 961 0 3... -> 961 3...
+  if (d.charAt(0) === '0') d = d.slice(1);            // 03... -> 3...
+  if (d.indexOf('961') === 0) return d;               // already with the country code
+  if (d.length >= 7 && d.length <= 8) return '961' + d; // local number without the 0
   return d;
 }
 
@@ -146,6 +150,210 @@ function unitPriceCell(item, order) {
     return { text: money(price / Number(product.unitsPerBox), order.currency), hint: 'حبة' };
   }
   return { text: '—', hint: '' };
+}
+
+/* ---------- فاتورة PDF ---------- */
+
+function invoiceMessage(order) {
+  return 'مرحبا ' + (order.customerName || '') + '، هي فاتورة طلبك ' + orderRef(order) + ' من سنابل الخيرات';
+}
+
+function invoiceNode(order) {
+  const currency = order.currency;
+  const items = itemsOf(order);
+  const itemsSum = itemsTotal(order);
+  const deliveryFee = (order.deliveryFee === null || order.deliveryFee === undefined) ? null : Number(order.deliveryFee);
+  const note = order.customerNote || order.note || order.notes || '';
+
+  const rows = items.map(function (item) {
+    const unit = unitPriceCell(item, order);
+    return '<tr>' +
+      '<td class="inv-name">' + esc(item.name || 'غير محدد') + (item.isOffer ? ' <span class="inv-offer">عرض</span>' : '') + '</td>' +
+      '<td>' + esc(item.qty === undefined || item.qty === null ? '—' : item.qty) + '</td>' +
+      '<td>' + esc(money(item.price, currency)) + '</td>' +
+      '<td>' + esc(unit.text) + (unit.hint ? ' <span class="inv-hint">' + esc(unit.hint) + '</span>' : '') + '</td>' +
+      '<td>' + esc(money(item.lineTotal, currency)) + '</td>' +
+    '</tr>';
+  }).join('');
+
+  const node = document.createElement('div');
+  node.className = 'inv-page';
+  node.setAttribute('dir', 'rtl');
+  node.innerHTML =
+    '<div class="inv-head">' +
+      '<div class="inv-brand">' +
+        '<div class="inv-logo">🌾</div>' +
+        '<div><h1>سنابل الخيرات للتموين</h1><p>فاتورة طلب</p></div>' +
+      '</div>' +
+      '<div class="inv-meta">' +
+        '<div class="inv-ref">' + esc(orderRef(order)) + '</div>' +
+        '<div class="inv-date">' + esc(fmtDateTime(orderDate(order))) + '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="inv-cust">' +
+      '<div class="inv-kv"><span>الزبون</span><strong>' + esc(order.customerName || 'غير محدد') + '</strong></div>' +
+      '<div class="inv-kv"><span>التلفون</span><strong dir="ltr">' + esc(order.customerPhone || 'غير محدد') + '</strong></div>' +
+      '<div class="inv-kv"><span>العنوان</span><strong>' + esc(order.customerAddress || 'غير محدد') + '</strong></div>' +
+      '<div class="inv-kv"><span>وقت الاستلام</span><strong>' + esc(order.customerTime || 'غير محدد') + '</strong></div>' +
+    '</div>' +
+    (items.length
+      ? '<table class="inv-items"><thead><tr><th>الصنف</th><th>الصناديق</th><th>سعر الصندوق</th><th>سعر الحبة</th><th>المجموع</th></tr></thead><tbody>' + rows + '</tbody></table>'
+      : '<p class="inv-empty">ما في أصناف محفوظة على هالطلب.</p>') +
+    '<div class="inv-totals">' +
+      '<div><span>مجموع الأصناف</span><span>' + esc(money(itemsSum, currency)) + '</span></div>' +
+      '<div><span>رسم التوصيل</span><span>' + esc(deliveryFee === null ? 'غير محدد' : money(deliveryFee, currency)) + '</span></div>' +
+      '<div class="inv-total"><span>الإجمالي</span><span>' + esc(money(order.total, currency)) + '</span></div>' +
+    '</div>' +
+    '<div class="inv-foot">' +
+      '<div class="inv-status">' + statusPill(order) + '</div>' +
+      '<div class="inv-note">' + (note ? 'ملاحظة: ' + esc(note) : '') + '</div>' +
+    '</div>' +
+    '<div class="inv-thanks">شكراً لتعاملكم مع سنابل الخيرات 🌾</div>';
+  return node;
+}
+
+const PDF_LIBS = {
+  canvas: 'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',
+  pdf: 'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'
+};
+let pdfLibsPromise = null;
+
+function loadScript(src) {
+  return new Promise(function (resolve, reject) {
+    const el = document.createElement('script');
+    el.src = src;
+    el.async = true;
+    el.onload = function () { resolve(); };
+    el.onerror = function () { reject(new Error('تعذّر تحميل مكتبة الـPDF')); };
+    document.head.appendChild(el);
+  });
+}
+
+function ensurePdfLibs() {
+  if (window.html2canvas && window.jspdf && window.jspdf.jsPDF) return Promise.resolve();
+  if (!pdfLibsPromise) {
+    pdfLibsPromise = loadScript(PDF_LIBS.canvas)
+      .then(function () { return loadScript(PDF_LIBS.pdf); })
+      .then(function () {
+        if (!window.html2canvas || !window.jspdf || !window.jspdf.jsPDF) throw new Error('مكتبة الـPDF ما تحمّلت');
+      })
+      .catch(function (err) { pdfLibsPromise = null; throw err; });
+  }
+  return pdfLibsPromise;
+}
+
+/* منرسم الفاتورة على canvas بعدين منقصّها صفحات A4 */
+async function buildInvoicePdf(order) {
+  await ensurePdfLibs();
+  const holder = document.createElement('div');
+  holder.className = 'inv-holder';
+  const node = invoiceNode(order);
+  holder.appendChild(node);
+  document.body.appendChild(holder);
+  try {
+    const canvas = await window.html2canvas(node, {
+      scale: 2,
+      backgroundColor: '#ffffff',
+      useCORS: true,
+      logging: false,
+      windowWidth: node.scrollWidth,
+      windowHeight: node.scrollHeight
+    });
+    const JsPDF = window.jspdf.jsPDF;
+    const pdf = new JsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+    const pageW = 210;
+    const pageH = 297;
+    const imgH = canvas.height * pageW / canvas.width;
+
+    if (imgH <= pageH) {
+      pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, pageW, imgH);
+    } else {
+      const pagePx = Math.floor(canvas.width * (pageH / pageW));
+      let offset = 0;
+      let first = true;
+      while (offset < canvas.height) {
+        const sliceH = Math.min(pagePx, canvas.height - offset);
+        const slice = document.createElement('canvas');
+        slice.width = canvas.width;
+        slice.height = sliceH;
+        const ctx = slice.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, slice.width, slice.height);
+        ctx.drawImage(canvas, 0, offset, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
+        if (!first) pdf.addPage();
+        pdf.addImage(slice.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, pageW, sliceH * pageW / canvas.width);
+        first = false;
+        offset += sliceH;
+      }
+    }
+    return pdf.output('blob');
+  } finally {
+    holder.remove();
+  }
+}
+
+function downloadFile(blob, fileName) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+}
+
+function setShareHint(text) {
+  const hint = document.getElementById('shareHint');
+  if (hint) hint.textContent = text || '';
+}
+
+async function shareInvoice(order) {
+  const btn = document.getElementById('shareInvoice');
+  const originalLabel = btn ? btn.textContent : '';
+  const isMobile = (window.matchMedia && window.matchMedia('(max-width: 850px)').matches) ||
+                   /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+
+  let canShareFiles = false;
+  try {
+    if (isMobile && navigator.canShare) {
+      const probe = new File([new Blob(['%PDF'], { type: 'application/pdf' })], 'probe.pdf', { type: 'application/pdf' });
+      canShareFiles = navigator.canShare({ files: [probe] });
+    }
+  } catch (err) { canShareFiles = false; }
+
+  const wa = waLink(order);
+  /* على الديسكتوب منفتح المحادثة فوراً قبل أي انتظار، وإلا المتصفح بيمنع النافذة */
+  let waWindow = null;
+  if (!canShareFiles && wa) waWindow = window.open(wa, '_blank');
+
+  if (btn) { btn.disabled = true; btn.textContent = 'عم نجهّز الفاتورة...'; }
+  setShareHint('');
+
+  try {
+    const blob = await buildInvoicePdf(order);
+    const fileName = 'فاتورة-' + orderRef(order).replace('#', '') + '.pdf';
+    const file = new File([blob], fileName, { type: 'application/pdf' });
+
+    if (canShareFiles) {
+      try {
+        await navigator.share({ files: [file], title: fileName, text: invoiceMessage(order) });
+        setShareHint('انفتحت قائمة المشاركة — اختار واتساب.');
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+
+    downloadFile(blob, fileName);
+    if (!waWindow && wa) window.open(wa, '_blank');
+    setShareHint('نزّلنا الفاتورة ' + fileName + ' وفتحنا محادثة واتساب — ضيف الملف من التنزيلات.');
+  } catch (err) {
+    if (waWindow && !waWindow.closed) waWindow.close();
+    alert('ما قدرنا نجهّز الفاتورة: ' + (err && err.message ? err.message : err));
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = originalLabel; }
+  }
 }
 
 /* ---------- فلترة ---------- */
@@ -408,8 +616,10 @@ function renderDetail(container, order) {
           '<div class="status-actions" id="orderStatusActions">' + statusButtons + '</div>' +
           '<div class="detail-actions">' +
             (wa ? '<a class="btn-wa" href="' + esc(wa) + '" target="_blank" rel="noopener">واتساب مع الزبون</a>' : '') +
-            '<button type="button" class="btn-print" id="printOrder">طباعة / PDF</button>' +
+            '<button type="button" class="btn-share" id="shareInvoice">فاتورة PDF عالواتساب</button>' +
+            '<button type="button" class="btn-print" id="printOrder">طباعة</button>' +
           '</div>' +
+          '<p class="share-hint" id="shareHint"></p>' +
         '</div>' +
       '</div>' +
     '</div>';
@@ -423,6 +633,9 @@ function renderDetail(container, order) {
 
   const print = container.querySelector('#printOrder');
   if (print) print.addEventListener('click', function () { window.print(); });
+
+  const shareBtn = container.querySelector('#shareInvoice');
+  if (shareBtn) shareBtn.addEventListener('click', function () { shareInvoice(order); });
 
   const actions = container.querySelector('#orderStatusActions');
   if (actions) actions.addEventListener('click', function (e) {

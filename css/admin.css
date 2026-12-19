@@ -573,3 +573,79 @@
   .detail-card { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; }
   .items-table tbody td, .items-table thead th { border-color: #e5e5e5; }
 }
+/* ============================================
+   8. فاتورة PDF
+   ============================================ */
+.inv-holder { position: fixed; top: 0; left: -10000px; z-index: -1; }
+.inv-page {
+  width: 794px;
+  box-sizing: border-box;
+  padding: 44px 40px 36px;
+  background: #ffffff;
+  color: #222222;
+  font-family: 'Cairo', sans-serif;
+  direction: rtl;
+  text-align: right;
+}
+.inv-head {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  border-bottom: 3px solid #d4af37; padding-bottom: 18px;
+}
+.inv-brand { display: flex; align-items: center; }
+.inv-logo {
+  width: 56px; height: 56px; border-radius: 50%; background: #d4af37;
+  color: #111111; font-size: 26px; line-height: 56px; text-align: center;
+  margin-left: 14px;
+}
+.inv-brand h1 { font-size: 21px; margin: 0; color: #111111; }
+.inv-brand p { margin: 3px 0 0; font-size: 13px; color: #888888; }
+.inv-meta { text-align: left; }
+.inv-ref { font-size: 20px; font-weight: 800; color: #111111; }
+.inv-date { font-size: 12px; color: #777777; margin-top: 4px; }
+.inv-cust { display: flex; flex-wrap: wrap; margin: 20px 0 6px; }
+.inv-kv {
+  width: 50%; box-sizing: border-box; padding: 6px 0;
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-size: 13px; border-bottom: 1px dashed #eeeeee;
+}
+.inv-kv:nth-child(odd) { padding-left: 18px; }
+.inv-kv span { color: #888888; }
+.inv-kv strong { color: #222222; }
+.inv-items { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 14px; }
+.inv-items th {
+  background: #faf7ef; color: #7a6a33; text-align: right;
+  padding: 9px 8px; font-size: 12px; border-bottom: 1px solid #eeeeee;
+}
+.inv-items td { padding: 9px 8px; border-bottom: 1px solid #f2f2f2; color: #333333; }
+.inv-items td:last-child, .inv-items th:last-child { text-align: left; }
+.inv-name { font-weight: 700; color: #111111; }
+.inv-offer {
+  background: #f4e7bd; color: #7a6a33; font-size: 10px;
+  padding: 1px 6px; border-radius: 6px;
+}
+.inv-hint { color: #999999; font-size: 10px; }
+.inv-empty { font-size: 13px; color: #888888; }
+.inv-totals { width: 280px; margin-right: auto; margin-top: 14px; }
+.inv-totals div {
+  display: flex; justify-content: space-between;
+  font-size: 13px; padding: 6px 0; color: #333333;
+}
+.inv-totals .inv-total {
+  border-top: 2px solid #d4af37; margin-top: 4px; padding-top: 10px;
+  font-size: 16px; font-weight: 800; color: #111111;
+}
+.inv-foot {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 20px; padding-top: 12px; border-top: 1px solid #eeeeee;
+  font-size: 12px; color: #777777;
+}
+.inv-thanks { text-align: center; color: #aaaaaa; font-size: 12px; margin-top: 22px; }
+.btn-share {
+  flex: 1 1 auto; text-align: center; padding: 13px 18px; border-radius: 12px;
+  font-family: inherit; font-size: 0.9rem; font-weight: 800; cursor: pointer;
+  border: 1px solid var(--gold); background: rgba(212, 175, 55, 0.12);
+  color: var(--gold-dark); transition: 0.2s;
+}
+.btn-share:hover { background: var(--gold); color: var(--black); }
+.btn-share:disabled { opacity: 0.65; cursor: progress; }
+.share-hint { margin-top: 10px; font-size: 0.8rem; color: #777777; line-height: 1.5; }
