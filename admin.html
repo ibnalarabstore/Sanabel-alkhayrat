@@ -26,6 +26,10 @@
       <a href="#" class="nav-link active" data-section="products">
         <span class="nav-icon">📦</span> <span>إدارة المنتجات</span>
       </a>
+      <a href="#" class="nav-link" data-section="orders">
+        <span class="nav-icon">🧾</span> <span class="nav-label">الطلبات</span>
+        <span class="nav-badge hidden" id="ordersBadge">0</span>
+      </a>
       <a href="#" class="nav-link" data-section="categories">
         <span class="nav-icon">🗂️</span> <span>التصنيفات</span>
       </a>
@@ -80,6 +84,37 @@
         <div class="products-grid" id="productsGrid">
           <div class="empty-state"><p>⏳ جاري تحميل المنتجات...</p></div>
         </div>
+      </section>
+
+      <!-- قسم الطلبات -->
+      <section id="section-orders" class="content-section">
+        <div id="ordersListView">
+          <div class="section-toolbar orders-toolbar">
+            <div class="search-box">
+              <input type="text" id="searchOrders" placeholder="🔍 ابحث بالاسم أو رقم الطلب أو التلفون...">
+            </div>
+            <div class="segmented" id="orderDateFilter">
+              <button type="button" class="seg-btn" data-range="today">اليوم</button>
+              <button type="button" class="seg-btn" data-range="week">هالأسبوع</button>
+              <button type="button" class="seg-btn" data-range="month">هالشهر</button>
+              <button type="button" class="seg-btn active" data-range="all">الكل</button>
+            </div>
+            <select id="orderStatusFilter" class="orders-select">
+              <option value="all">كل الحالات</option>
+              <option value="new">جديد</option>
+              <option value="confirmed">تم التأكيد</option>
+              <option value="shipping">قيد التوصيل</option>
+              <option value="delivered">تم التوصيل</option>
+              <option value="canceled">ملغي</option>
+              <option value="unknown">غير محدد</option>
+            </select>
+          </div>
+          <div class="orders-stats" id="ordersStats"></div>
+          <div class="orders-table-wrap" id="ordersTableWrap">
+            <div class="empty-state"><p>⏳ جاري تحميل الطلبات...</p></div>
+          </div>
+        </div>
+        <div id="orderDetailView" class="hidden"></div>
       </section>
 
       <!-- 2. قسم التصنيفات -->

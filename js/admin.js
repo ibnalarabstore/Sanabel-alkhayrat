@@ -2,6 +2,8 @@ import { auth, db } from './firebase-config.js';
 import { onAuthStateChanged, signOut, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { doc, getDoc, collection, addDoc, serverTimestamp, query, orderBy, onSnapshot, setDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import * as firestore from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { initOrders, setProducts } from './orders.js';
 
 // إعدادات فايربيز
 const firebaseConfig = {
@@ -31,6 +33,8 @@ onAuthStateChanged(auth, async (user) => {
         return;
       }
       document.getElementById('adminName').textContent = userData.displayName || userData.username;
+      // قسم الطلبات — بيشتغل بس بعد ما نتأكد إنه المستخدم أدمن
+      initOrders({ db, fs: firestore });
     } else {
       window.location.href = 'index.html';
     }
@@ -174,6 +178,7 @@ onSnapshot(qProducts, (snapshot) => {
   allProducts = [];
   snapshot.forEach((doc) => allProducts.push({ id: doc.id, ...doc.data() }));
   renderProducts(allProducts);
+  setProducts(allProducts);
 });
 
 function renderProducts(products) {
